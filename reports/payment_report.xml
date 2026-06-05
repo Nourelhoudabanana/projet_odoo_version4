@@ -1,37 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Rapport PDF Encaissements - TOUTES les données -->
-    <record id="report_encaissement_pdf" model="ir.actions.report">
-        <field name="name">Rapport des Encaissements</field>
-        <field name="model">encaissement.payment</field>
-        <field name="report_type">qweb-pdf</field>
-        <field name="report_name">projet_stage_fin_etude.report_encaissement_template</field>
-        <field name="report_file">projet_stage_fin_etude.report_encaissement_template</field>
-        <field name="binding_model_id" ref="model_encaissement_payment"/>
-        <field name="binding_type">report</field>
-    </record>
+    <!-- RAPPORT DES DECAISSEMENTS -->
+    <template id="report_decaissement_template">
+        <t t-call="web.html_container">
+            <div class="page">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h2 style="text-align: center; color: #e74c3c;">RAPPORT DES DECAISSEMENTS</h2>
+                        <hr/>
+                        <p><strong>Date d'édition :</strong> <t t-esc="time.strftime('%d/%m/%Y à %H:%M')"/></p>
+                    </div>
+                </div>
 
-    <!-- Rapport PDF Décaissements - TOUTES les données -->
+                <t t-set="payments" t-value="env['account.payment'].sudo().search([('partner_type', '=', 'supplier')])"/>
+                
+                <p><strong>Nombre de décaissements :</strong> <t t-esc="len(payments)"/></p>
+
+                <t t-if="not payments">
+                    <div class="alert alert-warning">
+                        <strong>Aucun décaissement trouvé.</strong>
+                    </div>
+                </t>
+
+                <t t-if="payments">
+                    <table border="1" style="width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr style="background-color:#e74c3c; color:white;">
+                                <th style="padding:8px;">Date</th>
+                                <th style="padding:8px;">Référence</th>
+                                <th style="padding:8px;">Fournisseur</th>
+                                <th style="padding:8px;">Montant</th>
+                                <th style="padding:8px;">État</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="payments" t-as="p">
+                                <td style="padding:8px;"><t t-esc="p.date"/></td>
+                                <td style="padding:8px;"><t t-esc="p.name or p.payment_reference or ''"/></td>
+                                <td style="padding:8px;"><t t-esc="p.partner_id.name or ''"/></td>
+                                <td style="padding:8px; text-align:right;"><t t-esc="'{:,.2f}'.format(p.amount)"/> €</td>
+                                <td style="padding:8px;"><t t-esc="p.state"/></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color:#f8f9fa;">
+                                <td colspan="3" style="padding:8px; text-align:right;"><strong>TOTAL :</strong></td>
+                                <td colspan="2" style="padding:8px;"><strong><t t-esc="'{:,.2f}'.format(sum(payments.mapped('amount')))"/> €</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </t>
+            </div>
+        </t>
+    </template>
+
     <record id="report_decaissement_pdf" model="ir.actions.report">
         <field name="name">Rapport des Décaissements</field>
-        <field name="model">supplier.payment</field>
+        <field name="model">account.payment</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">projet_stage_fin_etude.report_decaissement_template</field>
-        <field name="report_file">projet_stage_fin_etude.report_decaissement_template</field>
-        <field name="binding_model_id" ref="model_supplier_payment"/>
-        <field name="binding_type">report</field>
     </record>
 
-    <!-- Rapport PDF Soldes Clients - TOUTES les données -->
+    <!-- RAPPORT DES SOLDES CLIENTS -->
+    <template id="report_client_balance_template">
+        <t t-call="web.html_container">
+            <div class="page">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h2 style="text-align: center; color: #3498db;">RAPPORT DES SOLDES CLIENTS</h2>
+                        <hr/>
+                        <p><strong>Date d'édition :</strong> <t t-esc="time.strftime('%d/%m/%Y à %H:%M')"/></p>
+                    </div>
+                </div>
+
+                <t t-set="balances" t-value="env['client.balance'].sudo().search([])"/>
+                
+                <p><strong>Nombre de clients :</strong> <t t-esc="len(balances)"/></p>
+
+                <t t-if="not balances">
+                    <div class="alert alert-warning">
+                        <strong>Aucun solde client trouvé.</strong>
+                    </div>
+                </t>
+
+                <t t-if="balances">
+                    <table border="1" style="width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr style="background-color:#3498db; color:white;">
+                                <th style="padding:8px;">Client</th>
+                                <th style="padding:8px;">Solde dû</th>
+                                <th style="padding:8px;">Montant en retard</th>
+                                <th style="padding:8px;">Dernier paiement</th>
+                                <th style="padding:8px;">Nb factures</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="balances" t-as="b">
+                                <td style="padding:8px;"><t t-esc="b.client_name or ''"/></td>
+                                <td style="padding:8px; text-align:right;"><t t-esc="'{:,.2f}'.format(b.balance)"/> €</td>
+                                <td style="padding:8px; text-align:right;"><t t-esc="'{:,.2f}'.format(b.overdue_amount)"/> €</td>
+                                <td style="padding:8px;"><t t-esc="b.last_payment_date or '-'"/></td>
+                                <td style="padding:8px; text-align:center;"><t t-esc="b.invoice_count"/></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color:#f8f9fa;">
+                                <td style="padding:8px;"><strong>TOTAL GENERAL</strong></td>
+                                <td colspan="4" style="padding:8px;"><strong><t t-esc="'{:,.2f}'.format(sum(balances.mapped('balance')))"/> €</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </t>
+            </div>
+        </t>
+    </template>
+
     <record id="report_client_balance_pdf" model="ir.actions.report">
         <field name="name">Rapport des Soldes Clients</field>
         <field name="model">client.balance</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">projet_stage_fin_etude.report_client_balance_template</field>
-        <field name="report_file">projet_stage_fin_etude.report_client_balance_template</field>
-        <field name="binding_model_id" ref="model_client_balance"/>
-        <field name="binding_type">report</field>
     </record>
 
 </odoo>

@@ -1,16 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="1">
-        <!-- Séquence pour encaissements -->
-        <record id="seq_encaissement_payment" model="ir.sequence">
-            <field name="name">Encaissement Payment</field>
-            <field name="code">encaissement.payment</field>
-            <field name="prefix">ENC/%(year)s/</field>
-            <field name="padding">5</field>
-            <field name="company_id" eval="False"/>
-        </record>
-
-        <!-- Séquence pour décaissements -->
+        
         <record id="seq_supplier_payment" model="ir.sequence">
             <field name="name">Supplier Payment</field>
             <field name="code">supplier.payment</field>
@@ -18,14 +9,13 @@
             <field name="padding">5</field>
             <field name="company_id" eval="False"/>
         </record>
-
-        <!-- Séquence pour rapprochements -->
         <record id="seq_finance_reconciliation" model="ir.sequence">
-            <field name="name">Finance Reconciliation</field>
-            <field name="code">finance.reconciliation</field>
-            <field name="prefix">RAP/%(year)s/</field>
-            <field name="padding">5</field>
-            <field name="company_id" eval="False"/>
-        </record>
+    <field name="name">Finance Reconciliation</field>
+    <field name="code">finance.reconciliation</field>
+    <field name="prefix">RAP/%(year)s/</field>
+    <field name="padding">5</field>
+    <field name="company_id" eval="False"/>
+</record>
+
     </data>
 </odoo>

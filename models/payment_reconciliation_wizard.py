@@ -11,7 +11,7 @@ class PaymentRegisterWizard(models.TransientModel):
         ('cash', 'Espèces'),
         ('check', 'Chèque'),
         ('bank', 'Virement Bancaire'),
-    ], string="Mode de paiement", required=True)
+    ], string="Mode de paiement", required=True, default='bank')
     payment_date = fields.Date(string="Date de paiement", default=fields.Date.today, required=True)
     check_number = fields.Char(string="Numéro de chèque")
     bank_reference = fields.Char(string="Référence bancaire")
@@ -30,28 +30,42 @@ class PaymentRegisterWizard(models.TransientModel):
         if self.amount > total_due:
             raise UserError(_("Le montant du paiement dépasse le total dû"))
         
+        # Créer le paiement dans account.payment
         payment_vals = {
-            'name': f"Paiement - {self.payment_date}",
             'partner_id': self.invoice_ids[0].partner_id.id if self.invoice_ids else False,
             'amount': self.amount,
             'date': self.payment_date,
-            'payment_method': self.payment_method,
-            'invoice_ids': [(6, 0, self.invoice_ids.ids)],
-            'state': 'confirmed',
+            'partner_type': 'customer',
+            'payment_type': 'inbound',
+            'payment_method_line_id': self._get_payment_method(),
+            'ref': f"Paiement - {self.payment_date}",
         }
         
-        if self.payment_method == 'check' and self.check_number:
-            payment_vals['check_number'] = self.check_number
-        elif self.payment_method == 'bank' and self.bank_reference:
-            payment_vals['bank_reference'] = self.bank_reference
-        
-        payment = self.env['encaissement.payment'].create(payment_vals)
+        payment = self.env['account.payment'].create(payment_vals)
+        payment.action_post()
         
         return {
             'type': 'ir.actions.act_window',
             'name': 'Paiement créé',
-            'res_model': 'encaissement.payment',
+            'res_model': 'account.payment',
             'res_id': payment.id,
             'view_mode': 'form',
             'target': 'current',
         }
+    
+    def _get_payment_method(self):
+        """Récupère la méthode de paiement correspondante"""
+        method_name = ''
+        if self.payment_method == 'cash':
+            method_name = 'Espèces'
+        elif self.payment_method == 'check':
+            method_name = 'Chèque'
+        elif self.payment_method == 'bank':
+            method_name = 'Virement'
+        
+        method = self.env['account.payment.method.line'].search([
+            ('name', 'ilike', method_name),
+            ('payment_type', '=', 'inbound')
+        ], limit=1)
+        
+        return method.id if method else False

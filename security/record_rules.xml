@@ -2,34 +2,26 @@
 <odoo>
     <data noupdate="0">
         
-        <!-- Règle: Les comptables ne peuvent pas modifier les paiements validés -->
-        <record id="rule_cannot_edit_validated_payments" model="ir.rule">
-            <field name="name">Cannot edit validated payments</field>
-            <field name="model_id" ref="model_encaissement_payment"/>
-            <field name="groups" eval="[(4, ref('group_finance_comptable'))]"/>
-            <field name="global" eval="False"/>
-            <field name="domain_force">[('state', 'in', ['draft', 'confirmed'])]</field>
-            <field name="perm_write" eval="True"/>
-        </record>
-        
-        <!-- Règle: Les comptables ne peuvent pas supprimer les paiements -->
-        <record id="rule_cannot_delete_payments" model="ir.rule">
-            <field name="name">Cannot delete payments</field>
-            <field name="model_id" ref="model_encaissement_payment"/>
-            <field name="groups" eval="[(4, ref('group_finance_comptable'))]"/>
+        <!-- La Direction ne voit que le dashboard -->
+        <record id="rule_direction_only_dashboard" model="ir.rule">
+            <field name="name">Direction: Accès limité au dashboard</field>
+            <field name="model_id" ref="model_finance_dashboard"/>
+            <field name="groups" eval="[(4, ref('projet_stage_fin_etude.group_finance_direction'))]"/>
             <field name="global" eval="False"/>
             <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
             <field name="perm_unlink" eval="False"/>
         </record>
-        
-        <!-- Règle: La direction ne voit que le dashboard -->
-        <record id="rule_direction_only_dashboard" model="ir.rule">
-            <field name="name">Direction only dashboard</field>
-            <field name="model_id" ref="model_finance_dashboard"/>
-            <field name="groups" eval="[(4, ref('group_finance_direction'))]"/>
-            <field name="global" eval="False"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
+
+        <!-- Les comptables ne peuvent pas supprimer les paiements -->
+        <record id="rule_comptable_cannot_delete" model="ir.rule">
+            <field name="name">Comptable: Pas de suppression</field>
+            <field name="model_id" ref="account.model_account_payment"/>
+            <field name="groups" eval="[(4, ref('projet_stage_fin_etude.group_finance_comptable'))]"/>
+            <field name="perm_unlink" eval="False"/>
         </record>
-        
+
     </data>
 </odoo>

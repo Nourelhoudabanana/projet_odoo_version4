@@ -5,15 +5,13 @@
         <field name="name">finance.reconciliation.list</field>
         <field name="model">finance.reconciliation</field>
         <field name="arch" type="xml">
-            <list string="Rapprochements" decoration-success="state == 'reconciled'" decoration-danger="state == 'cancelled'">
+            <list string="Rapprochements">
                 <field name="name"/>
                 <field name="date"/>
-                <field name="encaissement_id"/>
-                <field name="supplier_payment_id"/>
-                <field name="invoice_id"/>
-                <field name="reconciled_amount"/>
+                <field name="payment_id" string="Paiement"/>
+                <field name="invoice_id" string="Facture"/>
+                <field name="amount" widget="monetary" sum="Total"/>
                 <field name="state" widget="badge"/>
-                <field name="user_id"/>
             </list>
         </field>
     </record>
@@ -25,23 +23,28 @@
             <form string="Rapprochement">
                 <header>
                     <button name="action_reconcile" type="object" string="Rapprocher" 
-                            class="btn-primary" invisible="state != 'draft'" confirm="Effectuer ce rapprochement ?"/>
+                            class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_cancel" type="object" string="Annuler" 
-                            class="btn-danger" invisible="state != 'draft'" confirm="Annuler ce rapprochement ?"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,reconciled"/>
+                            class="btn-danger" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
-                            <field name="name"/>
+                            <field name="name" readonly="1"/>
                             <field name="date"/>
+                            <field name="user_id"/>
                         </group>
                         <group>
-                            <field name="encaissement_id" domain="[('state', 'in', ['confirmed', 'paid'])]"/>
-                            <field name="supplier_payment_id" domain="[('state', 'in', ['confirmed', 'paid'])]"/>
-                            <field name="invoice_id"/>
-                            <field name="reconciled_amount"/>
-                            <field name="user_id"/>
+                            <field name="payment_id" 
+                                   domain="[('partner_type', '=', 'customer'), ('state', '=', 'posted')]"
+                                   options="{'no_create': True}"/>
+                            <field name="invoice_id" 
+                                   domain="[('move_type', '=', 'out_invoice'), ('state', '=', 'posted')]"
+                                   options="{'no_create': True}"/>
+                            <field name="amount" widget="monetary"/>
+                            <field name="remaining_on_invoice" widget="monetary"/>
+                            <field name="remaining_on_payment" widget="monetary"/>
                         </group>
                     </group>
                 </sheet>
@@ -53,9 +56,10 @@
         <field name="name">Rapprochements</field>
         <field name="res_model">finance.reconciliation</field>
         <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_reconciliation_list"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Rapprochez vos paiements avec les factures
+                🔗 Rapprochez les paiements avec les factures clients
             </p>
         </field>
     </record>

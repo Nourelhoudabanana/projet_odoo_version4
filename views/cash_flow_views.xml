@@ -5,30 +5,52 @@
         <field name="name">finance.cash.flow.list</field>
         <field name="model">finance.cash.flow</field>
         <field name="arch" type="xml">
-            <list string="Flux de Trésorerie" 
-                  create="false" edit="false" delete="false">
+            <list string="Flux de Trésorerie">
+                <header>
+                    <button name="refresh_flow" type="object" string="🔄 Actualiser" class="btn-primary"/>
+                </header>
                 <field name="date"/>
-                <field name="encaissement" widget="monetary" sum="Total encaissements"/>
-                <field name="decaissement" widget="monetary" sum="Total décaissements"/>
-                <field name="balance" widget="monetary" sum="Solde final"/>
-                <field name="partner_id"/>
                 <field name="reference"/>
+                <field name="partner_id"/>
+                <field name="type" widget="badge"/>
+                <field name="amount" widget="monetary" sum="Total"/>
+                <field name="balance" widget="monetary" sum="Solde"/>
             </list>
+        </field>
+    </record>
+
+    <record id="view_cash_flow_form" model="ir.ui.view">
+        <field name="name">finance.cash.flow.form</field>
+        <field name="model">finance.cash.flow</field>
+        <field name="arch" type="xml">
+            <form string="Flux de Trésorerie">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="reference"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="type" widget="badge"/>
+                            <field name="amount" widget="monetary"/>
+                            <field name="balance" widget="monetary"/>
+                        </group>
+                    </group>
+                    <button name="action_view_payment" type="object" string="Voir le paiement source" 
+                            class="btn-primary" invisible="not payment_id"/>
+                </sheet>
+            </form>
         </field>
     </record>
 
     <record id="action_cash_flow" model="ir.actions.act_window">
         <field name="name">Flux de Trésorerie</field>
         <field name="res_model">finance.cash.flow</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                📊 Le flux de trésorerie est automatique !
-            </p>
-            <p>
-                Il se calcule automatiquement à partir des encaissements et décaissements.
-                Aucune saisie manuelle n'est nécessaire.
-                Cliquez sur "Rafraîchir" pour mettre à jour.
+                📊 Cliquez sur "Actualiser" pour voir les flux de trésorerie
             </p>
         </field>
     </record>

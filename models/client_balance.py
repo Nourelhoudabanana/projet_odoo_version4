@@ -1,4 +1,9 @@
 from odoo import models, fields, api, _
+from datetime import date
+import logging
+
+_logger = logging.getLogger(__name__)
+
 
 class ClientBalance(models.Model):
     _name = 'client.balance'
@@ -6,56 +11,58 @@ class ClientBalance(models.Model):
     _rec_name = 'client_name'
 
     client_id = fields.Many2one('res.partner', string="Client", required=True)
-    client_name = fields.Char(string="Nom du client", compute="_compute_client_info", store=True)
-    balance = fields.Float(string="Solde dû", compute="_compute_balance", store=True)
-    overdue_amount = fields.Float(string="Montant en retard", compute="_compute_balance", store=True)
-    last_payment_date = fields.Date(string="Dernier paiement", compute="_compute_balance", store=True)
-    invoice_count = fields.Integer(string="Nb factures impayées", compute="_compute_balance", store=True)
-
-    @api.depends('client_id')
-    def _compute_client_info(self):
-        for rec in self:
-            rec.client_name = rec.client_id.name
+    client_name = fields.Char(string="Nom du client", related='client_id.name', store=True)
+    balance = fields.Float(string="Solde dû", compute="_compute_balance", store=False)
+    overdue_amount = fields.Float(string="Montant en retard", compute="_compute_balance", store=False)
+    last_payment_date = fields.Date(string="Dernier paiement", compute="_compute_balance", store=False)
+    invoice_count = fields.Integer(string="Nb factures", compute="_compute_balance", store=False)
 
     @api.depends('client_id')
     def _compute_balance(self):
-        for rec in self:
-            # Factures non payées
+        """Calcule le solde en temps réel pour chaque client"""
+        today = date.today()
+        
+        for record in self:
+            if not record.client_id:
+                record.balance = 0
+                record.overdue_amount = 0
+                record.invoice_count = 0
+                record.last_payment_date = False
+                continue
+            
+            # Récupérer TOUTES les factures du client (sans filtre d'état)
             invoices = self.env['account.move'].search([
                 ('move_type', '=', 'out_invoice'),
-                ('partner_id', '=', rec.client_id.id),
-                ('payment_state', 'in', ['not_paid', 'partial'])
+                ('partner_id', '=', record.client_id.id)
             ])
             
-            rec.balance = sum(invoices.mapped('amount_residual'))
-            rec.invoice_count = len(invoices)
+            # Calculer le solde total (montant résiduel)
+            total_balance = 0
+            total_overdue = 0
             
-            # Factures en retard
-            today = fields.Date.today()
-            overdue_invoices = invoices.filtered(lambda i: i.invoice_date_due and i.invoice_date_due < today)
-            rec.overdue_amount = sum(overdue_invoices.mapped('amount_residual'))
+            for inv in invoices:
+                # Montant restant à payer
+                remaining = inv.amount_residual
+                total_balance += remaining
+                
+                # Vérifier si la facture est en retard
+                if inv.invoice_date_due and inv.invoice_date_due < today and remaining > 0:
+                    total_overdue += remaining
             
             # Dernier paiement
-            last_payment = self.env['encaissement.payment'].search([
-                ('partner_id', '=', rec.client_id.id),
-                ('state', '=', 'paid')
+            last_payment = self.env['account.payment'].search([
+                ('partner_id', '=', record.client_id.id),
+                ('partner_type', '=', 'customer'),
+                ('state', '=', 'posted')
             ], order='date desc', limit=1)
             
-            rec.last_payment_date = last_payment.date if last_payment else False
-    
-    @api.model
-    def refresh_balances(self):
-        """Rafraîchit tous les soldes clients"""
-        self.search([]).unlink()
-        
-        clients = self.env['res.partner'].search([('is_company', '=', True)])
-        for client in clients:
-            self.create({'client_id': client.id})
-        
-        return True
-    
+            record.balance = total_balance
+            record.overdue_amount = total_overdue
+            record.invoice_count = len(invoices)
+            record.last_payment_date = last_payment.date if last_payment else False
+
     def action_view_invoices(self):
-        """Affiche TOUTES les factures du client (payées ET non payées)"""
+        """Affiche toutes les factures du client"""
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
@@ -66,9 +73,38 @@ class ClientBalance(models.Model):
                 ('move_type', '=', 'out_invoice'),
                 ('partner_id', '=', self.client_id.id)
             ],
-            'context': {
-                'default_move_type': 'out_invoice',
-                'search_default_partner_id': self.client_id.id,
-            },
             'target': 'current',
         }
+
+
+class AccountPaymentInherit(models.Model):
+    _inherit = 'account.payment'
+    
+    def action_post(self):
+        """Après validation d'un paiement, forcer le recalcul"""
+        result = super().action_post()
+        # Forcer le recalcul des champs compute
+        self.env['client.balance'].search([])._compute_balance()
+        return result
+    
+    def action_cancel(self):
+        """Après annulation d'un paiement, forcer le recalcul"""
+        result = super().action_cancel()
+        self.env['client.balance'].search([])._compute_balance()
+        return result
+
+
+class AccountMoveInherit(models.Model):
+    _inherit = 'account.move'
+    
+    def action_post(self):
+        """Après validation d'une facture, forcer le recalcul"""
+        result = super().action_post()
+        self.env['client.balance'].search([])._compute_balance()
+        return result
+    
+    def button_cancel(self):
+        """Après annulation d'une facture, forcer le recalcul"""
+        result = super().button_cancel()
+        self.env['client.balance'].search([])._compute_balance()
+        return result

@@ -1,30 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Héritage de la vue facture pour ajouter les infos de paiement -->
     <record id="view_account_move_form_inherit" model="ir.ui.view">
-        <field name="name">account.move.form.inherit.payment</field>
+        <field name="name">account.move.form.inherit</field>
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
             
-            <!-- Ajouter un bloc d'information paiement dans le sheet -->
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-info" style="margin-bottom:0" 
-                     invisible="move_type not in ['out_invoice']">
+                     invisible="move_type != 'out_invoice'">
                     <div class="row">
                         <div class="col-md-3">
-                            <strong>💰 Montant total:</strong>
+                            <strong>💰 Total:</strong>
                             <field name="amount_total" widget="monetary"/>
                         </div>
                         <div class="col-md-3">
-                            <strong>💵 Montant payé:</strong>
+                            <strong>💵 Payé:</strong>
                             <field name="paid_amount" widget="monetary"/>
                         </div>
                         <div class="col-md-3">
-                            <strong>⚠️ Reste à payer:</strong>
-                            <field name="remaining_amount" widget="monetary" 
-                                   style="color:red;font-weight:bold"/>
+                            <strong>⚠️ Reste:</strong>
+                            <field name="remaining_amount" widget="monetary"/>
                         </div>
                         <div class="col-md-3">
                             <strong>📊 Progression:</strong>
@@ -34,46 +31,27 @@
                     <div class="row" style="margin-top:10px">
                         <div class="col-md-12">
                             <button name="action_view_payments" type="object" 
-                                    string="Voir les paiements liés" class="btn btn-info btn-sm"/>
-                            <button name="action_update_payment_state" type="object" 
-                                    string="Rafraîchir état" class="btn btn-default btn-sm"/>
+                                    string="Voir les paiements" class="btn-info btn-sm"/>
                         </div>
                     </div>
                 </div>
             </xpath>
 
-            <!-- Ajouter un onglet Paiements -->
+            <!-- Onglet Paiements avec les bons champs -->
             <xpath expr="//notebook" position="inside">
-                <page string="Paiements reçus" invisible="move_type not in ['out_invoice']">
+                <page string="Paiements reçus" invisible="move_type != 'out_invoice'">
                     <field name="payment_ids">
                         <list string="Historique des paiements">
-                            <field name="reference"/>
+                            <field name="name"/>
                             <field name="date"/>
                             <field name="amount" widget="monetary"/>
-                            <field name="payment_method" widget="badge"/>
+                            <field name="payment_method_line_id" string="Mode" widget="badge"/>
                             <field name="state" widget="badge"/>
                         </list>
                     </field>
                 </page>
             </xpath>
 
-        </field>
-    </record>
-
-    <!-- Vue liste des factures avec état paiement -->
-    <record id="view_account_move_tree_inherit" model="ir.ui.view">
-        <field name="name">account.move.tree.inherit.payment</field>
-        <field name="model">account.move</field>
-        <field name="inherit_id" ref="account.view_move_tree"/>
-        <field name="arch" type="xml">
-            <xpath expr="//list" position="inside">
-                <field name="paid_amount" widget="monetary" sum="Total payé"/>
-                <field name="remaining_amount" widget="monetary" sum="Reste à payer" 
-                       decoration-danger="remaining_amount > 0"/>
-                <field name="payment_state_display" string="État paiement" widget="badge"/>
-                <field name="payment_percentage" widget="progressbar"/>
-                <button name="action_view_payments" type="object" string="Paiements" icon="fa-money"/>
-            </xpath>
         </field>
     </record>
 

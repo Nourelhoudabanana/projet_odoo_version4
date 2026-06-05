@@ -1,18 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_transaction_history_list" model="ir.ui.view">
-        <field name="name">transaction.history.list</field>
+
+    <record id="view_transaction_history_tree" model="ir.ui.view">
+        <field name="name">transaction.history.tree</field>
         <field name="model">transaction.history</field>
         <field name="arch" type="xml">
-            <list string="Historique des transactions" decoration-success="type == 'encaissement'" decoration-danger="type == 'decaissement'">
+            <list string="Historique des transactions">
                 <field name="date"/>
                 <field name="type" widget="badge"/>
                 <field name="reference"/>
                 <field name="partner_id"/>
-                <field name="amount" sum="Total"/>
+                <field name="amount" sum="Total" widget="monetary"/>
                 <field name="payment_method"/>
-                <field name="invoice_ref"/>
-                <field name="user_id"/>
                 <button name="action_view_source" type="object" string="Voir" icon="fa-eye"/>
             </list>
         </field>
@@ -21,11 +20,8 @@
     <record id="action_transaction_history" model="ir.actions.act_window">
         <field name="name">Historique des transactions</field>
         <field name="res_model">transaction.history</field>
-        <field name="view_mode">list</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                Consultez l'historique complet de toutes vos transactions
-            </p>
-        </field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_transaction_history_tree"/>
     </record>
+
 </odoo>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Vue liste des ventes par client -->
     <record id="view_client_sales_list" model="ir.ui.view">
         <field name="name">client.sales.list</field>
         <field name="model">client.sales</field>
@@ -13,38 +12,22 @@
                 <field name="total_achats_ttc" widget="monetary" sum="Total TTC"/>
                 <field name="total_paye" widget="monetary" sum="Total payé"/>
                 <field name="reste_a_payer" widget="monetary" sum="Reste dû"/>
-                <field name="nombre_factures" sum="Total"/>
+                <field name="nombre_factures"/>
                 <field name="nombre_factures_payees"/>
                 <field name="nombre_factures_impayees"/>
-                <field name="derniere_facture_date"/>
-                <button name="action_view_client_invoices" type="object" 
-                        string="Factures" icon="fa-list" class="btn-secondary"/>
+                <button name="action_view_client_invoices" type="object" string="Factures" icon="fa-list"/>
             </list>
         </field>
     </record>
 
-    <!-- Action -->
+    <!-- ACTION NÉCESSAIRE POUR LE MENU -->
     <record id="action_client_sales" model="ir.actions.act_window">
         <field name="name">Ventes par Client</field>
         <field name="res_model">client.sales</field>
         <field name="view_mode">list</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                📊 Ventes par Client
-            </p>
-            <p>
-                Ce rapport montre pour chaque client le total de ses achats.
-                Cliquez sur "Actualiser" pour mettre à jour les données.
-            </p>
+            <p>Ventes par client</p>
         </field>
-    </record>
-
-    <!-- Bouton actualiser -->
-    <record id="action_refresh_sales" model="ir.actions.act_window">
-        <field name="name">Actualiser</field>
-        <field name="res_model">client.sales</field>
-        <field name="view_mode">list</field>
-        <field name="target">current</field>
     </record>
 
 </odoo>

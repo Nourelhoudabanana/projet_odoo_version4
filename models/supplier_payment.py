@@ -28,7 +28,6 @@ class SupplierPayment(models.Model):
     
     check_number = fields.Char(string='Numéro de Chèque')
     bank_reference = fields.Char(string='Référence Bancaire')
-    
     invoice_id = fields.Many2one('account.move', string='Facture Fournisseur', 
                                   domain=[('move_type', '=', 'in_invoice')])
     
@@ -39,7 +38,6 @@ class SupplierPayment(models.Model):
         ('cancel', 'Annulé'),
     ], string='État', default='draft', tracking=True)
     
-    journal_id = fields.Many2one('account.journal', string='Journal')
     user_id = fields.Many2one('res.users', string='Créé par', default=lambda self: self.env.user)
     
     @api.constrains('amount')
@@ -59,8 +57,7 @@ class SupplierPayment(models.Model):
                 raise UserError(_("Seul un décaissement confirmé peut être marqué comme payé"))
             rec.state = 'paid'
             rec.message_post(body=f"💸 Décaissement effectué - Montant: {rec.amount} €")
-            # Mettre à jour le flux de trésorerie
-            self.env['finance.cash.flow'].refresh_flow()
+           # self.env['finance.cash.flow'].refresh_flow()
     
     def action_cancel(self):
         for rec in self:
@@ -68,6 +65,3 @@ class SupplierPayment(models.Model):
                 raise UserError(_("Impossible d'annuler un paiement déjà effectué"))
             rec.state = 'cancel'
             rec.message_post(body=f"❌ Décaissement annulé")
-    
-    def action_print_voucher(self):
-        return self.env.ref('projet_fin_etude.report_payment_voucher').report_action(self)

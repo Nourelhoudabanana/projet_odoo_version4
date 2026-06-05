@@ -4,123 +4,48 @@
     <template id="report_encaissement_template">
         <t t-call="web.html_container">
             <div class="page">
-                <h1 style="color: #2ecc71;">RAPPORT DES ENCAISSEMENTS - DEBUG</h1>
-                <hr/>
-                
-                <h3>Recherche directe dans le modèle encaissement.payment</h3>
-                <t t-set="all_enc" t-value="env['encaissement.payment'].search([])"/>
-                <p><strong>Nombre trouvé :</strong> <t t-esc="len(all_enc)"/></p>
-                
-                <t t-if="len(all_enc) == 0">
-                    <div style="background-color: #fcf8e3; padding: 15px; border: 1px solid #faebcc;">
-                        <p><strong>⚠️ Aucun encaissement trouvé dans 'encaissement.payment'</strong></p>
-                        <p>Vérifiez que vos encaissements sont bien dans ce modèle.</p>
-                    </div>
-                </t>
-                
-                <t t-if="len(all_enc) > 0">
-                    <table border="1" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
-                        <thead>
-                            <tr style="background-color: #2ecc71; color: white;">
-                                <th style="padding: 8px;">ID</th>
-                                <th style="padding: 8px;">Référence</th>
-                                <th style="padding: 8px;">Client</th>
-                                <th style="padding: 8px;">Montant</th>
-                                <th style="padding: 8px;">État</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr t-foreach="all_enc" t-as="enc">
-                                <td style="padding: 8px;"><t t-esc="enc.id"/></td>
-                                <td style="padding: 8px;"><t t-esc="enc.reference"/></td>
-                                <td style="padding: 8px;"><t t-esc="enc.partner_id.name"/></td>
-                                <td style="padding: 8px;"><t t-esc="enc.amount"/> €</td>
-                                <td style="padding: 8px;"><t t-esc="enc.state"/></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </t>
-                
-                <hr/>
-                
-                <h3>Liste de TOUS les modèles disponibles contenant 'payment'</h3>
-                <t t-set="all_models" t-value="env['ir.model'].search([('model', 'ilike', 'payment')])"/>
-                <ul>
-                    <li t-foreach="all_models" t-as="model">
-                        <t t-esc="model.model"/> - <t t-esc="model.name"/>
-                    </li>
-                </ul>
-                
-                <p style="margin-top: 30px; font-size: 10px; color: #999;">
-                    Rapport généré le <t t-esc="time.strftime('%d/%m/%Y %H:%M:%S')"/>
-                </p>
-            </div>
-        </t>
-    </template>
- <!-- ============================================ -->
-    <!-- TEMPLATE RAPPORT DECAISSEMENTS                -->
-    <!-- ============================================ -->
-    <template id="report_decaissement_template">
-        <t t-call="web.html_container">
-            <t t-set="all_decaissements" t-value="env['supplier.payment'].search([])"/>
-            <div class="page">
                 <div class="row">
                     <div class="col-md-12">
-                        <h2 style="text-align: center; color: #e74c3c;">Rapport des Décaissements</h2>
+                        <h2 style="text-align: center; color: #2ecc71;">RAPPORT DES ENCAISSEMENTS</h2>
                         <hr/>
+                        <p><strong>Date d'édition :</strong> <t t-esc="time.strftime('%d/%m/%Y à %H:%M')"/></p>
                     </div>
                 </div>
+
+                <t t-set="payments" t-value="env['account.payment'].sudo().search([('partner_type', '=', 'customer')])"/>
                 
-                <div class="row">
-                    <div class="col-md-12">
-                        <p><strong>Date d'édition :</strong> <t t-esc="time.strftime('%d/%m/%Y %H:%M')"/></p>
-                        <p><strong>Nombre de décaissements :</strong> <t t-esc="len(all_decaissements)"/></p>
-                    </div>
-                </div>
-                
-                <t t-if="not all_decaissements">
-                    <div class="alert alert-warning" style="padding: 15px; background-color: #fcf8e3; border: 1px solid #faebcc;">
-                        <p>⚠️ Aucun décaissement trouvé dans le système.</p>
+                <p><strong>Nombre d'encaissements :</strong> <t t-esc="len(payments)"/></p>
+
+                <t t-if="not payments">
+                    <div class="alert alert-warning">
+                        <strong>Aucun encaissement trouvé.</strong>
                     </div>
                 </t>
-                
-                <t t-if="all_decaissements">
-                    <table class="table table-condensed" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+
+                <t t-if="payments">
+                    <table border="1" style="width:100%; border-collapse:collapse;">
                         <thead>
-                            <tr style="background-color: #e74c3c; color: white;">
-                                <th style="padding: 10px; border: 1px solid #ddd;">Référence</th>
-                                <th style="padding: 10px; border: 1px solid #ddd;">Date</th>
-                                <th style="padding: 10px; border: 1px solid #ddd;">Fournisseur</th>
-                                <th style="padding: 10px; border: 1px solid #ddd;">Montant</th>
-                                <th style="padding: 10px; border: 1px solid #ddd;">Mode</th>
-                                <th style="padding: 10px; border: 1px solid #ddd;">État</th>
+                            <tr style="background-color:#2ecc71; color:white;">
+                                <th style="padding:8px;">Date</th>
+                                <th style="padding:8px;">Référence</th>
+                                <th style="padding:8px;">Client</th>
+                                <th style="padding:8px;">Montant</th>
+                                <th style="padding:8px;">État</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr t-foreach="all_decaissements" t-as="doc">
-                                <td><t t-esc="doc.reference"/></td>
-                                <td><t t-esc="doc.date"/></td>
-                                <td><t t-esc="doc.partner_id.name"/></td>
-                                <td><t t-esc="'{:,.2f} €'.format(doc.amount)"/></td>
-                                <td>
-                                    <t t-if="doc.payment_method == 'cash'">Espèces</t>
-                                    <t t-elif="doc.payment_method == 'check'">Chèque</t>
-                                    <t t-else="">Virement</t>
-                                </td>
-                                <td>
-                                    <t t-if="doc.state == 'draft'">Brouillon</t>
-                                    <t t-elif="doc.state == 'confirmed'">Confirmé</t>
-                                    <t t-elif="doc.state == 'paid'">Payé</t>
-                                    <t t-else="">Annulé</t>
-                                </td>
+                            <tr t-foreach="payments" t-as="p">
+                                <td style="padding:8px;"><t t-esc="p.date"/></td>
+                                <td style="padding:8px;"><t t-esc="p.name or p.payment_reference or ''"/></td>
+                                <td style="padding:8px;"><t t-esc="p.partner_id.name or ''"/></td>
+                                <td style="padding:8px; text-align:right;"><t t-esc="'{:,.2f}'.format(p.amount)"/> €</td>
+                                <td style="padding:8px;"><t t-esc="p.state"/></td>
                             </tr>
                         </tbody>
                         <tfoot>
-                            <tr style="background-color: #f8f9fa; font-weight: bold;">
-                                <td colspan="3" style="padding: 10px; text-align: right;">TOTAL GÉNÉRAL :</td>
-                                <td colspan="3" style="padding: 10px;">
-                                    <t t-esc="'{:,.2f} €'.format(sum(all_decaissements.mapped('amount')))"/>
-                                </td>
+                            <tr style="background-color:#f8f9fa;">
+                                <td colspan="3" style="padding:8px; text-align:right;"><strong>TOTAL :</strong></td>
+                                <td colspan="2" style="padding:8px;"><strong><t t-esc="'{:,.2f}'.format(sum(payments.mapped('amount')))"/> €</strong></td>
                             </tr>
                         </tfoot>
                     </table>
@@ -128,58 +53,12 @@
             </div>
         </t>
     </template>
-       <!-- ============================================ -->
-    <!-- TEMPLATE RAPPORT SOLDES CLIENTS               -->
-    <!-- ============================================ -->
-    <template id="report_client_balance_template">
-        <t t-call="web.html_container">
-            <t t-set="all_balances" t-value="env['client.balance'].search([])"/>
-            <div class="page">
-                <div class="row">
-                    <div class="col-md-12">
-                        <h2 style="text-align: center; color: #3498db;">Rapport des Soldes Clients</h2>
-                        <hr/>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-12">
-                        <p><strong>Date d'édition :</strong> <t t-esc="time.strftime('%d/%m/%Y %H:%M')"/></p>
-                        <p><strong>Nombre de clients :</strong> <t t-esc="len(all_balances)"/></p>
-                    </div>
-                </div>
-                
-                <t t-if="not all_balances">
-                    <div class="alert alert-warning" style="padding: 15px; background-color: #fcf8e3; border: 1px solid #faebcc;">
-                        <p>⚠️ Aucun client avec solde trouvé.</p>
-                        <p>Cliquez sur "Rafraîchir" dans Finance > Soldes Clients pour mettre à jour.</p>
-                    </div>
-                </t>
-                
-                <t t-if="all_balances">
-                    <table class="table table-condensed" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
-                        <thead>
-                            <tr style="background-color: #3498db; color: white;">
-                                <th style="padding: 10px; border: 1px solid #ddd;">Client</th>
-                                <th style="padding: 10px; border: 1px solid #ddd;">Solde dû</th>
-                                <th style="padding: 10px; border: 1px solid #ddd;">Montant en retard</th>
-                                <th style="padding: 10px; border: 1px solid #ddd;">Dernier paiement</th>
-                                <th style="padding: 10px; border: 1px solid #ddd;">Nb factures</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr t-foreach="all_balances" t-as="balance">
-                                <td><t t-esc="balance.client_name"/></td>
-                                <td><t t-esc="'{:,.2f} €'.format(balance.balance)"/></td>
-                                <td><t t-esc="'{:,.2f} €'.format(balance.overdue_amount)"/></td>
-                                <td><t t-esc="balance.last_payment_date or 'Aucun'"/></td>
-                                <td><t t-esc="balance.invoice_count"/></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </t>
-            </div>
-        </t>
-    </template>
+
+    <record id="report_encaissement_pdf" model="ir.actions.report">
+        <field name="name">Rapport des Encaissements</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">projet_stage_fin_etude.report_encaissement_template</field>
+    </record>
 
 </odoo>

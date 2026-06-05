@@ -8,8 +8,7 @@
             <list string="Décaissements" 
                   decoration-success="state == 'paid'"
                   decoration-info="state == 'confirmed'"
-                  decoration-warning="state == 'draft'"
-                  decoration-danger="state == 'cancel'">
+                  decoration-warning="state == 'draft'">
                 <field name="reference"/>
                 <field name="partner_id"/>
                 <field name="amount" sum="Total" widget="monetary"/>
@@ -27,73 +26,33 @@
             <form string="Décaissement">
                 <header>
                     <button name="action_confirm" type="object" string="Confirmer" 
-                            class="btn-primary" invisible="state != 'draft'" 
-                            confirm="Confirmer ce décaissement ?"/>
+                            class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_paid" type="object" string="Marquer comme Payé" 
-                            class="btn-success" invisible="state != 'confirmed'" 
-                            confirm="Marquer ce décaissement comme effectué ?"/>
+                            class="btn-success" invisible="state != 'confirmed'"/>
                     <button name="action_cancel" type="object" string="Annuler" 
-                            class="btn-danger" invisible="state in ['cancel', 'paid']" 
-                            confirm="Annuler ce décaissement ?"/>
+                            class="btn-danger" invisible="state in ['cancel', 'paid']"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,paid"/>
                 </header>
                 <sheet>
                     <group>
-                        <group string="Informations générales">
+                        <group>
                             <field name="reference" readonly="1"/>
-                            <field name="name" placeholder="Description du décaissement"/>
-                            <field name="partner_id" options="{'no_create': True}" 
-                                   domain="[('is_company', '=', True)]"/>
+                            <field name="name"/>
+                            <field name="partner_id"/>
                             <field name="date"/>
                         </group>
-                        <group string="Montant">
+                        <group>
                             <field name="amount" widget="monetary"/>
+                            <field name="payment_method" widget="radio"/>
+                            <field name="check_number" invisible="payment_method != 'check'"/>
+                            <field name="bank_reference" invisible="payment_method != 'bank'"/>
                         </group>
                     </group>
                     <group>
-                        <group string="Mode de paiement">
-                            <field name="payment_method" widget="radio"/>
-                            <field name="check_number" 
-                                   invisible="payment_method != 'check'"
-                                   placeholder="Numéro du chèque"/>
-                            <field name="bank_reference" 
-                                   invisible="payment_method != 'bank'"
-                                   placeholder="Référence du virement"/>
-                        </group>
-                        <group string="Facture associée">
-                            <field name="invoice_id" 
-                                   domain="[('move_type', '=', 'in_invoice'), ('payment_state_display', 'in', ['not_paid', 'partial'])]"
-                                   options="{'no_create': True}"/>
-                        </group>
+                        <field name="invoice_id"/>
                     </group>
-                    <notebook>
-                        <page string="Historique des actions">
-                            <field name="message_ids" widget="mail_thread"/>
-                        </page>
-                    </notebook>
                 </sheet>
             </form>
-        </field>
-    </record>
-
-    <record id="view_supplier_payment_search" model="ir.ui.view">
-        <field name="name">supplier.payment.search</field>
-        <field name="model">supplier.payment</field>
-        <field name="arch" type="xml">
-            <search string="Rechercher un décaissement">
-                <field name="reference"/>
-                <field name="name"/>
-                <field name="partner_id"/>
-                <filter name="draft" string="Brouillon" domain="[('state', '=', 'draft')]"/>
-                <filter name="confirmed" string="Confirmés" domain="[('state', '=', 'confirmed')]"/>
-                <filter name="paid" string="Payés" domain="[('state', '=', 'paid')]"/>
-                <filter name="today" string="Aujourd'hui" domain="[('date', '=', context_today)]"/>
-                <group expand="0" string="Group By">
-                    <filter name="group_by_state" string="État" context="{'group_by': 'state'}"/>
-                    <filter name="group_by_method" string="Mode" context="{'group_by': 'payment_method'}"/>
-                    <filter name="group_by_partner" string="Fournisseur" context="{'group_by': 'partner_id'}"/>
-                </group>
-            </search>
         </field>
     </record>
 
@@ -101,15 +60,6 @@
         <field name="name">Décaissements</field>
         <field name="res_model">supplier.payment</field>
         <field name="view_mode">list,form</field>
-        <field name="search_view_id" ref="view_supplier_payment_search"/>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                💸 Créez vos premiers décaissements
-            </p>
-            <p>
-                Enregistrez les paiements effectués à vos fournisseurs.
-            </p>
-        </field>
     </record>
 
 </odoo>
